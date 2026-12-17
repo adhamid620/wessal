@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#071b33">
+  <title>وصّال | WESSAL</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root{--navy:#071b33;--navy2:#102c49;--teal:#16c6b2;--bg:#f3f7fa;--ink:#14283d;--muted:#687b8d;--line:#e1e9ef}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Tahoma,Arial,sans-serif;color:var(--ink)}
+    header{background:linear-gradient(120deg,var(--navy),var(--navy2));color:#fff;padding:18px max(18px,calc((100% - 1180px)/2));display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+    .brand{font-size:25px;font-weight:800;letter-spacing:.3px}.brand span{color:var(--teal)}
+    .tag{font-size:12px;color:#c9d7e4;margin-top:4px}
+    .wrap{max-width:1180px;margin:20px auto;padding:0 16px}.ad{background:#fff;border:1px dashed #9aabb8;border-radius:12px;text-align:center;padding:10px;color:#81909c;font-size:13px;margin-bottom:18px}
+    .hero{background:#fff;border-radius:18px;padding:24px;border:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}
+    h1{margin:0 0 8px;font-size:25px}.hero p{margin:0;color:var(--muted);line-height:1.8}.pill{background:#e4fbf7;color:#087e72;border-radius:99px;padding:8px 13px;font-size:13px;font-weight:bold}
+    .layout{display:grid;grid-template-columns:240px 1fr;gap:18px;margin-top:18px}.panel,.side{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px}
+    .side h3{margin:0 0 12px}.side button{display:block;width:100%;text-align:right;background:#f5f8fa;border:0;border-radius:10px;padding:11px;margin:7px 0;color:var(--ink);cursor:pointer}
+    .side button:hover,.side button.active{background:#ddf8f4;color:#087e72}
+    .toolbar{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:14px}.toolbar input,.toolbar select,input,textarea,select{font:inherit}
+    input,textarea,select{width:100%;border:1px solid var(--line);border-radius:10px;padding:11px;background:#fff;color:var(--ink);outline:none}
+    input:focus,textarea:focus,select:focus{border-color:var(--teal)}.toolbar input{flex:1;min-width:180px}
+    button.primary{background:var(--teal);color:#052b2a;border:0;border-radius:10px;padding:11px 16px;font-weight:bold;cursor:pointer}
+    button.secondary{background:#edf3f7;color:#18334b;border:0;border-radius:10px;padding:10px 14px;cursor:pointer}
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}.account{border:1px solid var(--line);border-radius:14px;padding:15px;background:#fff}
+    .account .platform{display:inline-block;background:#eef7f7;color:#087e72;padding:5px 9px;border-radius:99px;font-size:12px}
+    .account h3{margin:11px 0 6px;font-size:17px}.account p{color:var(--muted);font-size:13px;line-height:1.7;min-height:40px}
+    a{color:#087e72;text-decoration:none;font-weight:bold}.empty{color:var(--muted);text-align:center;padding:28px}
+    .auth{max-width:500px;margin:22px auto}.auth h2,.panel h2{margin:0 0 14px}.field{margin:10px 0}.field label{display:block;font-size:13px;margin-bottom:6px;color:#526779}
+    .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.status{padding:10px;border-radius:10px;background:#eef7fb;color:#31566d;margin:10px 0;font-size:13px;line-height:1.7}
+    .hidden{display:none!important}.footer{text-align:center;color:#8795a0;padding:25px;font-size:12px}
+    @media(max-width:760px){.layout{grid-template-columns:1fr}.side{display:none}header{padding:16px}.hero{padding:18px}h1{font-size:21px}}
+  </style>
+</head>
+<body>
+<header>
+  <div><div class="brand">وصّال <span>WESSAL</span></div><div class="tag">حسابك يستحق أن يُكتشف</div></div>
+  <div id="userArea"><button class="secondary" id="showAuth">تسجيل الدخول / إنشاء حساب</button></div>
+</header>
+<div class="wrap">
+  <div class="ad">مساحة إعلانية — وصّال</div>
+  <section class="hero">
+    <div><h1>اكتشف الحسابات العامة حول العالم</h1><p>أضف حساباتك العامة ودع الآخرين يكتشفونها حسب الدولة والمنصة.</p></div>
+    <span class="pill">منصة اجتماعية عالمية</span>
+  </section>
+
+  <section id="authPanel" class="panel auth hidden">
+    <h2>حسابك في وصّال</h2>
+    <div class="status">يمكنك إنشاء حساب جديد أو تسجيل الدخول. لا تدخل كلمة مرور حسابات التواصل الاجتماعي هنا؛ استخدم كلمة مرور خاصة بوصّال فقط.</div>
+    <div class="field"><label>البريد الإلكتروني</label><input id="email" type="email" autocomplete="email" placeholder="name@example.com"></div>
+    <div class="field"><label>كلمة مرور وصّال</label><input id="password" type="password" autocomplete="current-password" placeholder="6 أحرف على الأقل"></div>
+    <div class="actions"><button class="primary" id="signUp">إنشاء حساب</button><button class="secondary" id="signIn">تسجيل الدخول</button><button class="secondary" id="closeAuth">إغلاق</button></div>
+    <div id="authMessage" class="status hidden"></div>
+  </section>
+
+  <div class="layout">
+    <aside class="side">
+      <h3>تصفح حسب المنطقة</h3>
+      <button class="active" data-region="all">🌍 جميع الدول</button>
+      <button data-region="arab">🌙 الدول العربية</button>
+      <button data-region="asia">🌏 الدول الآسيوية</button>
+      <button data-region="foreign">🌎 الدول الأجنبية</button>
+      <hr style="border:0;border-top:1px solid var(--line);margin:16px 0">
+      <p style="color:var(--muted);font-size:12px;line-height:1.8">تظهر هنا الحسابات العامة التي يضيفها أصحابها. لا يستطيع وصّال الوصول تلقائياً إلى الحسابات الخاصة أو بيانات الدخول.</p>
+    </aside>
+    <main class="panel">
+      <div class="toolbar">
+        <input id="search" placeholder="ابحث عن اسم الحساب أو الدولة...">
+        <select id="platformFilter" style="max-width:180px"><option value="">كل المنصات</option><option>Instagram</option><option>TikTok</option><option>Snapchat</option><option>YouTube</option><option>Facebook</option><option>X</option><option>Other</option></select>
+        <button class="primary" id="addToggle">＋ أضف حسابك</button>
+      </div>
+      <section id="addPanel" class="panel hidden" style="background:#f8fbfc;margin-bottom:16px">
+        <h2>إضافة حساب عام</h2>
+        <div class="field"><label>اسم الحساب</label><input id="accountName" placeholder="مثال: حسابي الشخصي"></div>
+        <div class="field"><label>المنصة</label><select id="accountPlatform"><option>Instagram</option><option>TikTok</option><option>Snapchat</option><option>YouTube</option><option>Facebook</option><option>X</option><option>Other</option></select></div>
+        <div class="field"><label>رابط الحساب العام</label><input id="accountUrl" type="url" placeholder="https://..."></div>
+        <div class="field"><label>الدولة (رمز أو اسم الدولة)</label><input id="accountCountry" placeholder="مثال: YE أو Yemen"></div>
+        <div class="field"><label>نبذة مختصرة</label><textarea id="accountDescription" rows="2" placeholder="اكتب نبذة قصيرة عن الحساب"></textarea></div>
+        <div class="actions"><button class="primary" id="saveAccount">حفظ الحساب</button><button class="secondary" id="cancelAdd">إلغاء</button></div>
+        <div id="addMessage" class="status hidden"></div>
+      </section>
+      <div id="listMessage" class="status hidden"></div>
+      <div id="accounts" class="grid"><div class="empty">جارٍ تحميل الحسابات...</div></div>
+    </main>
+  </div>
+  <div class="footer">وصّال WESSAL © 2026 — دليل للحسابات العامة</div>
+</div>
+
+<script>
+(() => {
+  const SUPABASE_URL = "https://evdopuqduncrsqmqeusb.supabase.co";
+  const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_a78VKInld4_aX4t452krSQ_5QUukF8l";
+  const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+  let currentUser = null;
+  let currentRegion = "all";
+  let allAccounts = [];
+
+  const $ = id => document.getElementById(id);
+  const show = (id, message) => { $(id).textContent = message; $(id).classList.remove("hidden"); };
+  const hide = id => $(id).classList.add("hidden");
+
+  $("showAuth").onclick = () => $("authPanel").classList.toggle("hidden");
+  $("closeAuth").onclick = () => hide("authPanel");
+  $("addToggle").onclick = async () => {
+    if (!currentUser) { $("authPanel").classList.remove("hidden"); show("authMessage","سجّل الدخول أولاً حتى تتمكن من إضافة حسابك."); return; }
+    $("addPanel").classList.toggle("hidden");
+  };
+  $("cancelAdd").onclick = () => hide("addPanel");
+
+  async function refreshUser() {
+    const { data: { user } } = await client.auth.getUser();
+    currentUser = user;
+    if (user) {
+      $("userArea").innerHTML = `<span style="color:#d9f8f3;font-size:13px;margin-left:10px">${escapeHtml(user.email || "عضو وصّال")}</span><button class="secondary" id="logout">تسجيل الخروج</button>`;
+      $("logout").onclick = async () => { await client.auth.signOut(); location.reload(); };
+    } else {
+      $("userArea").innerHTML = '<button class="secondary" id="showAuth">تسجيل الدخول / إنشاء حساب</button>';
+      $("showAuth").onclick = () => $("authPanel").classList.remove("hidden");
+    }
+  }
+  function escapeHtml(value) {
+    return String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  }
+
+  $("signUp").onclick = async () => {
+    const email = $("email").value.trim(), password = $("password").value;
+    if (!email || password.length < 6) return show("authMessage","أدخل بريداً إلكترونياً وكلمة مرور من 6 أحرف على الأقل.");
+    const { data, error } = await client.auth.signUp({ email, password });
+    if (error) return show("authMessage", error.message);
+    if (data.user && data.session) {
+      await client.from("profiles").upsert({id:data.user.id, display_name:email.split("@")[0]});
+      await refreshUser();
+      show("authMessage","تم إنشاء الحساب وتسجيل الدخول بنجاح.");
+    } else {
+      show("authMessage","تم إرسال طلب التسجيل. افحص بريدك الإلكتروني لتأكيد الحساب، ثم سجّل الدخول.");
+    }
+  };
+  $("signIn").onclick = async () => {
+    const { data, error } = await client.auth.signInWithPassword({email:$("email").value.trim(), password:$("password").value});
+    if (error) return show("authMessage", error.message);
+    currentUser = data.user;
+    await client.from("profiles").upsert({id:data.user.id, display_name:$("email").value.trim().split("@")[0]});
+    await refreshUser();
+    show("authMessage","تم تسجيل الدخول بنجاح.");
+  };
+
+  $("saveAccount").onclick = async () => {
+    if (!currentUser) return show("addMessage","يجب تسجيل الدخول أولاً.");
+    const name = $("accountName").value.trim(), platform = $("accountPlatform").value;
+    const url = $("accountUrl").value.trim(), country = $("accountCountry").value.trim();
+    if (!name || !url || !country) return show("addMessage","يرجى إدخال اسم الحساب والرابط والدولة.");
+    try { const parsed = new URL(url); if (!["http:","https:"].includes(parsed.protocol)) throw new Error(); }
+    catch { return show("addMessage","الرابط غير صحيح. استخدم رابطاً يبدأ بـ https://"); }
+    const { error } = await client.from("social_accounts").insert({
+      user_id:currentUser.id, account_name:name, platform, account_url:url,
+      country_code:country, description:$("accountDescription").value.trim(), is_public:true
+    });
+    if (error) return show("addMessage","تعذر حفظ الحساب: " + error.message);
+    show("addMessage","تم حفظ الحساب بنجاح.");
+    ["accountName","accountUrl","accountCountry","accountDescription"].forEach(id => $(id).value = "");
+    await loadAccounts();
+  };
+
+  function regionMatches(country) {
+    if (currentRegion === "all") return true;
+    const c = (country || "").toLowerCase();
+    const arab = ["ye","sa","ae","kw","qa","bh","om","jo","lb","sy","iq","eg","sd","ly","tn","dz","ma","mr","so","dj","km","ps","yemen","saudi","egypt","uae"];
+    const asia = ["id","in","pk","bd","cn","jp","kr","th","my","sg","ph","vn","np","lk","kh","la","mm","af","iran","indonesia","india","japan"];
+    return currentRegion === "arab" ? arab.includes(c) : currentRegion === "asia" ? asia.includes(c) : !arab.includes(c) && !asia.includes(c);
+  }
+  function renderAccounts() {
+    const q = $("search").value.trim().toLowerCase(), platform = $("platformFilter").value;
+    const rows = allAccounts.filter(a => {
+      const hay = [a.account_name,a.country_code,a.description,a.platform].join(" ").toLowerCase();
+      return hay.includes(q) && (!platform || a.platform === platform) && regionMatches(a.country_code);
+    });
+    $("accounts").innerHTML = rows.length ? rows.map(a => `
+      <article class="account">
+        <span class="platform">${escapeHtml(a.platform)}</span>
+        <h3>${escapeHtml(a.account_name || "حساب عام")}</h3>
+        <p>${escapeHtml(a.description || "حساب عام على " + a.platform)}<br>الدولة: ${escapeHtml(a.country_code || "غير محددة")}</p>
+        <a href="${escapeHtml(a.account_url)}" target="_blank" rel="noopener noreferrer">زيارة الحساب ↗</a>
+      </article>`).join("") : '<div class="empty">لا توجد حسابات مطابقة حالياً. يمكنك إضافة حسابك ليظهر هنا.</div>';
+  }
+  async function loadAccounts() {
+    const { data, error } = await client.from("social_accounts")
+      .select("id,account_name,platform,account_url,country_code,description,created_at")
+      .eq("is_public", true).order("created_at", {ascending:false}).limit(100);
+    if (error) {
+      $("accounts").innerHTML = '<div class="empty">تعذر تحميل الحسابات. تأكد من إعدادات قاعدة البيانات ثم حدّث الصفحة.</div>';
+      show("listMessage","رسالة قاعدة البيانات: " + error.message);
+      return;
+    }
+    allAccounts = data || [];
+    renderAccounts();
+  }
+  $("search").addEventListener("input",renderAccounts);
+  $("platformFilter").addEventListener("change",renderAccounts);
+  document.querySelectorAll("[data-region]").forEach(btn => btn.onclick = () => {
+    document.querySelectorAll("[data-region]").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active"); currentRegion = btn.dataset.region; renderAccounts();
+  });
+  client.auth.onAuthStateChange(() => setTimeout(refreshUser, 0));
+  refreshUser();
+  loadAccounts();
+})();
+</script>
+</body>
+</html>
